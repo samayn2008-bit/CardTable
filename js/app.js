@@ -123,15 +123,15 @@ async function handleSubmit(e){e.preventDefault();const f=e.target;
 async function createGame(form){
  if(state.creating)return;state.creating=true;
  try{
-  const data=new FormData(form),ids=[...form.querySelectorAll('[name=participant]:checked')].map(x=>x.value),names=String(data.get('newPlayers')||'').split(',').map(x=>x.trim()).filter(Boolean),target=String(data.get('targetScore')||'').trim(),maxRounds=String(data.get('maximumRounds')||'').trim();
-  if(ids.length+names.length<2)return toast('A game needs at least two players.');if(target&&!Number.isFinite(Number(target)))return toast('Enter a valid target score.');if(maxRounds&&(!Number.isInteger(Number(maxRounds))||Number(maxRounds)<1))return toast('Maximum rounds must be a whole number above zero.');
+  const data=new FormData(form),ids=[...form.querySelectorAll('[name=participant]:checked')].map(x=>x.value),names=String(data.get('newPlayers')||'').split(',').map(x=>x.trim()).filter(Boolean),targetscore=String(data.get('targetScore')??'').trim(),maxRounds=String(data.get('maximumRounds')??'').trim();
+  if(ids.length+names.length<2)return toast('A game needs at least two players.');if(targetscore&&!Number.isFinite(Number(targetscore)))return toast('Enter a valid target score.');if(maxRounds&&(!Number.isInteger(Number(maxRounds))||Number(maxRounds)<1))return toast('Maximum rounds must be a whole number above zero.');
   if((await db.all('games')).some(g=>g.status==='active'))return toast('Finish or abandon the active game before starting another.');
   const players=await db.all('players'),nameCounts={};for(const name of names)nameCounts[name.toLowerCase()]=(nameCounts[name.toLowerCase()]||0)+1;for(const name of names){if((players.some(p=>p.name.toLowerCase()===name.toLowerCase())||nameCounts[name.toLowerCase()]>1)&&!confirm(`A player named “${name}” may already exist. Add a separate profile with this name?`))return;}
   if(new Set(ids).size!==ids.length)return toast('Select each player profile only once.');
   const profiles=new Map(players.map(p=>[p.id,p]));for(const name of names){const p={id:uid(),name,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),archived:false};profiles.set(p.id,p);ids.push(p.id);}
   const snapshots={};for(const id of ids){const p=profiles.get(id);if(!p)return toast('A selected player profile could not be found.');snapshots[id]=p.name;p.lastPlayedAt=new Date().toISOString();p.updatedAt=new Date().toISOString();}
   const preset=await db.get('presets',String(data.get('preset')||''));
-  const game={id:uid(),name:String(data.get('name')).trim()||'Custom',status:'active',participantIds:ids,participantNameSnapshots:snapshots,winningCondition:data.get('winningCondition'),targetScore:target,maximumRounds:maxRounds,presetKey:preset?.builtinKey||'',startedAt:new Date().toISOString(),completedAt:null};
+  const game={id:uid(),name:String(data.get('name')).trim()||'Custom',status:'active',participantIds:ids,participantNameSnapshots:snapshots,winningCondition:data.get('winningCondition'),targetScore:targetscore,maximumRounds:maxRounds,presetKey:preset?.builtinKey||'',startedAt:new Date().toISOString(),completedAt:null};
   await db.startGame(game,ids.map(id=>profiles.get(id)));if(data.get('savePreset'))await db.put('presets',{id:uid(),name:game.name,winningCondition:game.winningCondition,targetScore:game.targetScore,maximumRounds:game.maximumRounds,createdAt:new Date().toISOString()});closeModal();state.page='active';state.tab='game';state.detailId=game.id;toast('Game started.');render();
  }finally{state.creating=false;}
 }
