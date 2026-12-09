@@ -33,7 +33,7 @@ Open the deployed app online once and wait for it to finish loading and caching 
 
 ## Update the deployed app
 
-Commit and push the new files to the Pages branch. When the app shell changes, increment the version in `sw.js`'s `CACHE_NAME`; on a later app launch, the service worker installs the updated shell and shows an update notice. The app asks you to apply it between games and blocks applying it while any game is active.
+Commit and push the new files to the Pages branch. For every application release, increment the version in `sw.js`'s `CACHE_NAME`. The app checks for releases at launch, when it returns to the foreground, and when connectivity returns. The new shell downloads in the background; **Update available → Update now** applies it only after the user accepts, and is deferred while a game or entry dialog is open. IndexedDB records and locally saved score drafts survive the reload. Older caches are removed after the new worker activates.
 
 ## Export and restore
 
@@ -41,4 +41,4 @@ Tap the arrow in the top bar and choose **Export full backup** to download a dat
 
 ## Local storage and limits
 
-Records live in the browser's IndexedDB on the device. They are not synchronized between devices. Clearing Safari website data, uninstalling, or operating-system storage eviction can remove them. Export backups regularly, especially before moving to a new phone. The app intentionally ships without fictional players or game history; the four editable example presets are configuration starters only.
+Records live in the browser's IndexedDB on the device. They are not synchronized between devices. Clearing Safari website data, uninstalling, or operating-system storage eviction can remove them. Export backups regularly, especially before moving to a new phone. The app intentionally ships without fictional players or game history; built-in game presets are configuration starters only.

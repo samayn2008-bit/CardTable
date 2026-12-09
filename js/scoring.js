@@ -7,8 +7,19 @@ export function rankPlayers(game, rounds) {
   return sorted;
 }
 export function winnersFor(game, rounds) { if (!rounds.length) return []; const ranked=rankPlayers(game,rounds); return ranked.filter(p=>p.rank===1); }
+export function caboLosers(game, rounds) { if (!rounds.length) return []; const ranked=rankPlayers({...game,winningCondition:'highest'},rounds); return ranked.filter(p=>p.rank===1); }
+export function caboReachedPlayers(game, rounds) {
+  if (!game.cabo && game.presetKey!=='cabo') return [];
+  const totals=totalsFor(rounds,game.participantIds),threshold=Number(game.targetScore||101);
+  return game.participantIds.filter(id=>totals[id]>=threshold).map(id=>({id,name:game.participantNameSnapshots[id]||'Player',score:totals[id]}));
+}
+export function caboCompletionRound(game, rounds) {
+  for(let i=0;i<rounds.length;i++) if(caboReachedPlayers(game,rounds.slice(0,i+1)).length)return i+1;
+  return 0;
+}
 export function endingReached(game, rounds) {
   if (!rounds.length) return false;
+  if (game.cabo || game.presetKey==='cabo') return caboReachedPlayers(game,rounds).length>0;
   if (game.maximumRounds && rounds.length>=Number(game.maximumRounds)) return true;
   if (game.targetScore && rounds.length) { const t=totalsFor(rounds,game.participantIds); return Object.values(t).some(v=>game.winningCondition==='lowest'?v<=Number(game.targetScore):v>=Number(game.targetScore)); }
   return false;
