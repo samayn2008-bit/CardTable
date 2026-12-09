@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F0E4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="The Card Table">
+  <meta name="description" content="A quiet, private scorekeeper for the games you play together.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <title>The Card Table</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><a class="brand" href="#game" aria-label="The Card Table home"><span class="brand-mark">♠</span><span>THE CARD TABLE</span></a><button class="icon-button" id="backup-open" aria-label="Backup and settings" title="Backup & settings">↗</button></header>
+    <main id="app" aria-live="polite"></main>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button data-tab="game" class="nav-item active"><span class="nav-icon">♠</span><span>Game</span></button>
+      <button data-tab="players" class="nav-item"><span class="nav-icon">♣</span><span>Players</span></button>
+      <button data-tab="history" class="nav-item"><span class="nav-icon">♦</span><span>History</span></button>
+    </nav>
+  </div>
+  <div id="modal-root"></div><div id="toast" role="status" class="toast"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
