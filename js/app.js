@@ -130,7 +130,8 @@ async function createGame(form){
   if(new Set(ids).size!==ids.length)return toast('Select each player profile only once.');
   const profiles=new Map(players.map(p=>[p.id,p]));for(const name of names){const p={id:uid(),name,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),archived:false};profiles.set(p.id,p);ids.push(p.id);}
   const snapshots={};for(const id of ids){const p=profiles.get(id);if(!p)return toast('A selected player profile could not be found.');snapshots[id]=p.name;p.lastPlayedAt=new Date().toISOString();p.updatedAt=new Date().toISOString();}
-  const game={id:uid(),name:String(data.get('name')).trim()||'Custom',status:'active',participantIds:ids,participantNameSnapshots:snapshots,winningCondition:data.get('winningCondition'),targetScore,maximumRounds:maxRounds,startedAt:new Date().toISOString(),completedAt:null};
+  const preset=await db.get('presets',String(data.get('preset')||''));
+  const game={id:uid(),name:String(data.get('name')).trim()||'Custom',status:'active',participantIds:ids,participantNameSnapshots:snapshots,winningCondition:data.get('winningCondition'),targetScore:target,maximumRounds:maxRounds,presetKey:preset?.builtinKey||'',startedAt:new Date().toISOString(),completedAt:null};
   await db.startGame(game,ids.map(id=>profiles.get(id)));if(data.get('savePreset'))await db.put('presets',{id:uid(),name:game.name,winningCondition:game.winningCondition,targetScore:game.targetScore,maximumRounds:game.maximumRounds,createdAt:new Date().toISOString()});closeModal();state.page='active';state.tab='game';state.detailId=game.id;toast('Game started.');render();
  }finally{state.creating=false;}
 }
