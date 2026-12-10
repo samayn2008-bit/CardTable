@@ -11,5 +11,7 @@ export function progressionSVG(game,rounds,focus='') {
 }
 export function scoreTable(game,rounds) {
   const ids=game.participantIds;const total=totalsFor(rounds,ids);
-  return `<div class="table-scroll"><table class="score-table"><thead><tr><th>Round</th>${ids.map(id=>`<th>${esc(game.participantNameSnapshots[id])}</th>`).join('')}<th></th></tr></thead><tbody>${rounds.map((r,i)=>`<tr><th>${i+1}</th>${ids.map(id=>`<td>${Number(r.scores[id]||0)}</td>`).join('')}<td><button class="text-button" data-edit-round="${esc(r.id)}">Edit</button> <button class="text-button" data-delete-round="${esc(r.id)}">Delete</button></td></tr>`).join('')}<tr class="total-row"><th>Total</th>${ids.map(id=>`<td>${total[id]}</td>`).join('')}<td></td></tr></tbody></table></div>`;
+  const editIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L19.8 7.7a1.8 1.8 0 0 0-3.5-1L4 18.9M14.8 6.2l3 3"/></svg>';
+  const trashIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v6m4-6v6"/></svg>';
+  return `<div class="table-scroll"><table class="score-table"><thead><tr><th>Round</th>${ids.map(id=>`<th>${esc(game.participantNameSnapshots[id])}</th>`).join('')}<th></th></tr></thead><tbody>${rounds.map((r,i)=>`<tr><th>${i+1}</th>${ids.map(id=>`<td>${Number(r.scores[id]||0)}</td>`).join('')}<td class="round-actions"><button class="round-action" data-edit-round="${esc(r.id)}" aria-label="Edit round ${i+1}" title="Edit round">${editIcon}</button><button class="round-action" data-delete-round="${esc(r.id)}" aria-label="Delete round ${i+1}" title="Delete round">${trashIcon}</button></td></tr>`).join('')}<tr class="total-row"><th>Total</th>${ids.map(id=>`<td>${total[id]}</td>`).join('')}<td></td></tr></tbody></table></div>`;
 }
