@@ -17,6 +17,11 @@ export function caboCompletionRound(game, rounds) {
   for(let i=0;i<rounds.length;i++) if(caboReachedPlayers(game,rounds.slice(0,i+1)).length)return i+1;
   return 0;
 }
+export function falseCaboCall(scores, participantIds, callerId) {
+  if (!callerId || !participantIds.includes(callerId)) return false;
+  const callerScore=Number(scores[callerId]);
+  return participantIds.some(id=>id!==callerId&&Number(scores[id])<=callerScore);
+}
 export function endingReached(game, rounds) {
   if (!rounds.length) return false;
   if (game.cabo || game.presetKey==='cabo') return caboReachedPlayers(game,rounds).length>0;

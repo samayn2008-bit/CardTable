@@ -1,5 +1,5 @@
 // Increment for every application release so installs fetch a complete fresh shell.
-const CACHE_NAME = 'the-card-table-v4';
+const CACHE_NAME = 'the-card-table-v6';
 const APP_SHELL = ['./','./index.html','./manifest.json','./css/styles.css','./js/app.js','./js/database.js','./js/utils.js','./js/scoring.js','./js/statistics.js','./js/charts.js','./js/backup.js','./assets/icons/icon.svg','./assets/icons/icon-192.png','./assets/icons/icon-512.png','./assets/icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('the-card-table-')&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

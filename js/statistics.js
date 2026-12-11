@@ -1,5 +1,5 @@
 import { all } from './database.js';
-import { winnersFor, rankPlayers } from './scoring.js';
+import { winnersFor, rankPlayers, falseCaboCall } from './scoring.js';
 export async function playerStats() {
   const [players,games,rounds]=await Promise.all([all('players'),all('games'),all('rounds')]);
   return players.map(player=>{
@@ -9,7 +9,8 @@ export async function playerStats() {
     for(const {game,rounds:rs} of relevant){const ws=winnersFor(game,rs).map(w=>w.id);if(ws.length>1&&ws.includes(player.id))ties++;if(ws.length===1&&ws[0]===player.id){wins++;if(stillStreak)streak++;longest++;}else{stillStreak=false;longest=0;} if(longest>player._longest)player._longest=longest;}
     const freq={}; for(const {game} of relevant)freq[game.name]=(freq[game.name]||0)+1;
     const favorite=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
-    return {...player,played:played.length,wins,ties,losses:played.length-wins-ties,winPct:played.length?Math.round(wins/played.length*100):0,streak,longest:Math.max(player._longest||0,0),favorite,recent:relevant.slice(0,8).map(({game,rounds:rs})=>({game,winnerIds:winnersFor(game,rs).map(w=>w.id),rank:rankPlayers(game,rs).find(p=>p.id===player.id)?.rank}))};
+    const falseCaboCalls=relevant.filter(({game})=>game.presetKey==='cabo').flatMap(({game,rounds:rs})=>rs.filter(r=>r.caboCallerId===player.id&&falseCaboCall(r.scores,game.participantIds,r.caboCallerId))).length;
+    return {...player,played:played.length,wins,ties,losses:played.length-wins-ties,winPct:played.length?Math.round(wins/played.length*100):0,streak,longest:Math.max(player._longest||0,0),favorite,falseCaboCalls,recent:relevant.slice(0,8).map(({game,rounds:rs})=>({game,winnerIds:winnersFor(game,rs).map(w=>w.id),rank:rankPlayers(game,rs).find(p=>p.id===player.id)?.rank}))};
   });
 }
 export function h2h(a,b,games,rounds) {
